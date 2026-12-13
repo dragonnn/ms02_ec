@@ -1,5 +1,7 @@
 # Minisforum MS-02 Ultra hardware monitor
 
+> This driver is AI-generated. **Use at your own risk.**
+
 `ms02_ec` exposes three fan speeds and two temperatures through Linux hwmon.
 It exposes individual PWM controls by default on EC 0.19. Loading the module
 leaves the firmware fan settings unchanged. The module checks the DMI product
