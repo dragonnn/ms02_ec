@@ -23,9 +23,9 @@
 #define MS02_OBF	BIT(0)
 #define MS02_AUTO	2
 
-static bool pwm;
+static bool pwm = true;
 module_param(pwm, bool, 0444);
-MODULE_PARM_DESC(pwm, "Enable experimental per-fan control (requires BIOS Auto)");
+MODULE_PARM_DESC(pwm, "Expose per-fan control (default on, set to 0 for monitoring only)");
 
 static u8 min_pwm = 77;
 module_param(min_pwm, byte, 0444);
@@ -546,4 +546,4 @@ module_exit(ms02_exit);
 
 MODULE_DESCRIPTION("Minisforum MS-02 Ultra EC fan and temperature monitor");
 MODULE_LICENSE("GPL");
-MODULE_VERSION("0.2.0");
+MODULE_VERSION("0.2.1");

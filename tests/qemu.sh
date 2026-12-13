@@ -49,14 +49,14 @@ mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev
 trap 'echo b > /proc/sysrq-trigger' EXIT
 if [[ -f /check-fan ]]; then
-    insmod /ms02_ec.ko pwm=1
+    insmod /ms02_ec.ko
     bash /check-fan 2
     rmmod ms02_ec
     echo 'MS02 TEST PASSED'
     exit 0
 fi
 if [[ -f /overheat ]]; then
-    insmod /ms02_ec.ko pwm=1
+    insmod /ms02_ec.ko
     for chip in /sys/class/hwmon/*; do
         [[ $(<"$chip/name") == ms02_ec ]] || continue
         echo 1 > "$chip/pwm1_enable"
@@ -70,7 +70,7 @@ if [[ -f /overheat ]]; then
     done
     exit 1
 fi
-insmod /ms02_ec.ko
+insmod /ms02_ec.ko pwm=0
 sensors 'ms02_ec-*'
 for chip in /sys/class/hwmon/*; do
     if [[ $(<"$chip/name") == ms02_ec ]]; then
@@ -79,10 +79,10 @@ for chip in /sys/class/hwmon/*; do
         [[ $(<"$chip/fan3_input") == 745 && $(<"$chip/fan3_label") == 'SYS Fan2' ]]
         [[ $(<"$chip/temp1_input") == 48000 && $(<"$chip/temp1_label") == CPU ]]
         [[ $(<"$chip/temp2_input") == 33000 && $(<"$chip/temp2_label") == System ]]
-        [[ ! -e $chip/pwm1 ]]
+        [[ ! -e $chip/pwm1 && ! -e $chip/pwm2 && ! -e $chip/pwm3 ]]
         rmmod ms02_ec
         [[ ! -e $chip ]]
-        insmod /ms02_ec.ko pwm=1
+        insmod /ms02_ec.ko
         for chip in /sys/class/hwmon/*; do
             [[ $(<"$chip/name") == ms02_ec ]] && break
         done

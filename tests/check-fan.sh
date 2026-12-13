@@ -18,7 +18,7 @@ for path in /sys/class/hwmon/hwmon*; do
     fi
 done
 if [[ -z $chip || ! -w $chip/pwm${1}_enable ]]; then
-    echo "Need root and ms02_ec loaded with pwm=1." >&2
+    echo "Need root and writable ms02_ec PWM controls." >&2
     exit 1
 fi
 cd "$chip"

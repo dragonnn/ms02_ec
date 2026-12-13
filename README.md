@@ -1,7 +1,8 @@
 # Minisforum MS-02 Ultra hardware monitor
 
 `ms02_ec` exposes three fan speeds and two temperatures through Linux hwmon.
-Monitoring is the default. Individual PWM control is optional. The module checks the DMI product
+It exposes individual PWM controls by default on EC 0.19. Loading the module
+leaves the firmware fan settings unchanged. The module checks the DMI product
 `MS-02-Ultra`, board `ARWSA`, and BIOS version `1.06` before probing.
 A BIOS update that changes this version will disable the driver until the
 new firmware interface has been checked and the match updated.
@@ -19,24 +20,24 @@ sudo modprobe ms02_ec
 sensors 'ms02_ec-*'
 ```
 
-The install target copies the module sources to `/usr/src/ms02_ec-0.2.0`
+The install target copies the module sources to `/usr/src/ms02_ec-0.2.1`
 and runs DKMS for the current kernel. DKMS autoinstall is enabled for future
 kernel updates. The module advertises a DMI alias for automatic loading.
 For an already installed second kernel, run
-`sudo dkms install ms02_ec/0.2.0 -k <kernel-release>` with its release string.
+`sudo dkms install ms02_ec/0.2.1 -k <kernel-release>` with its release string.
 
 To test a local build without installing it, use `make` and
 `sudo insmod ./ms02_ec.ko` in place of the first two commands above.
 
 ## CoolerControl and individual fan duty
 
-Control is experimental and opt-in. The driver supports CPU, SYS Fan1 and
-SYS Fan2 on EC 0.19. It leaves the global profile and BIOS curves alone.
+The driver exposes CPU, SYS Fan1 and SYS Fan2 independently. It leaves
+the global profile and stored BIOS curves alone.
 Set each of those three **User Mode** fields to **Auto** in **Setup →
 Advanced → Hardware Monitor** first. The EC has no known readback for these
 control fields. Returning to Auto cannot restore an existing custom setting.
 
-### First test on a machine running 0.1.0
+### Test before upgrading
 
 From this repository, build and test temporarily before replacing the
 installed DKMS module. Stop any other fan controllers first. Avoid running
@@ -46,7 +47,7 @@ the test under heavy load.
 make
 sudo systemctl stop coolercontrold
 sudo modprobe -r ms02_ec
-sudo insmod ./ms02_ec.ko pwm=1
+sudo insmod ./ms02_ec.ko
 sudo ./tests/check-fan.sh 1
 ```
 
@@ -68,19 +69,23 @@ start at a high duty. Avoid automatic fan-stop calibration.
 | SYS Fan1 | pwm2 | pwm2_enable |
 | SYS Fan2 | pwm3 | pwm3_enable |
 
-### Keep PWM enabled after a reboot
+### Upgrade and reload
 
-After the hardware test, run `sudo make install` for DKMS 0.2.0. If upgrading,
-confirm the new version is installed with `dkms status` before retiring the
-older version. For persistent opt-in, put the following line in
-`/etc/modprobe.d/ms02-ec-pwm.conf` and reboot when convenient.
+From the repository root, install the new version and reload the driver
+so CoolerControl sees all three channels. No module options are required.
 
-```text
-options ms02_ec pwm=1
+```sh
+sudo make install
+sudo systemctl stop coolercontrold
+sudo modprobe -r ms02_ec
+sudo modprobe ms02_ec
+sudo systemctl start coolercontrold
 ```
 
-Remove this option and reload the module to return to monitoring only.
-A manual `insmod` uses its command-line options directly.
+For monitoring only, load the module with `sudo modprobe ms02_ec pwm=0`.
+To keep that choice after reboot, add `options ms02_ec pwm=0` to
+`/etc/modprobe.d/ms02-ec.conf`. This mode hides the PWM files and uses
+only the firmware EC2R method for readings.
 
 ### Semantics and limits
 
@@ -142,10 +147,10 @@ Stop fan controllers and remove any persistent PWM option first.
 
 ```sh
 sudo modprobe -r ms02_ec
-sudo dkms remove ms02_ec/0.2.0 --all
+sudo dkms remove ms02_ec/0.2.1 --all
 ```
 
-The source copy in `/usr/src/ms02_ec-0.2.0` can then be removed.
+The source copy in `/usr/src/ms02_ec-0.2.1` can then be removed.
 
 ## Test in QEMU
 
