@@ -5,5 +5,5 @@ modules clean:
 	$(MAKE) -C "$(KDIR)" M="$(CURDIR)" $@
 
 install:
-	install -Dm644 -t /usr/src/ms02_ec-0.1.0 Kbuild ms02_ec.c dkms.conf LICENSE
-	dkms install ms02_ec/0.1.0
+	install -Dm644 -t /usr/src/ms02_ec-0.2.0 Kbuild ms02_ec.c dkms.conf LICENSE
+	dkms install ms02_ec/0.2.0

@@ -13,11 +13,22 @@ DefinitionBlock ("", "SSDT", 2, "TEST", "MS02EC", 1)
                 Device (H_EC)
                 {
                     Name (_HID, "TST0003")
+                    Mutex (PMMT, 0)
+#ifdef OVERHEAT
+                    Name (CNT0, Zero)
+#endif
                     Method (EC2R, 2, Serialized)
                     {
                         If (Arg0 == 0xDD)
                         {
-                            If (Arg1 == 0x20) { Return (48) }
+                            If (Arg1 == 0x20)
+                            {
+#ifdef OVERHEAT
+                                Increment (CNT0)
+                                If (CNT0 > One) { Return (90) }
+#endif
+                                Return (48)
+                            }
                             If (Arg1 == 0x21) { Return (33) }
                         }
                         If (Arg0 == 0xD5)
